@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ClinicCare — Smart Clinic Appointments</title>
+<style>
+:root{--teal:#0d9488;--teal2:#14b8a6;--mint:#ccfbf1;--ink:#0f2e2b;--muted:#5b7a76;--bg:#eef7f5;--card:#ffffff;--line:#d9ebe7;--amber:#d97706;--red:#dc2626;--green:#059669;--radius:18px;--shadow:0 10px 30px rgba(13,84,76,.10)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh}
+button{font-family:inherit;cursor:pointer}
+input,select{font-family:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);width:100%}
+input:focus,select:focus{outline:2px solid var(--teal2);border-color:transparent}
+label{font-size:12px;font-weight:600;color:var(--muted);display:block;margin-bottom:5px;text-transform:uppercase;letter-spacing:.04em}
+
+/* Login */
+#loginView{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(900px 500px at 15% 10%,#99f6e4 0,transparent 55%),radial-gradient(800px 500px at 90% 90%,#a7f3d0 0,transparent 55%),linear-gradient(135deg,#0f766e,#115e59 60%,#134e4a)}
+.login-card{background:rgba(255,255,255,.96);border-radius:24px;padding:40px 36px;width:100%;max-width:420px;box-shadow:0 30px 60px rgba(0,0,0,.28)}
+.logo{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.logo-mark{width:48px;height:48px;border-radius:14px;background:linear-gradient(135deg,var(--teal2),var(--teal));display:flex;align-items:center;justify-content:center;color:#fff;font-size:26px;font-weight:800;box-shadow:0 8px 18px rgba(13,148,136,.4)}
+.logo h1{font-size:28px;letter-spacing:-.02em}
+.logo h1 span{color:var(--teal)}
+.tagline{color:var(--muted);font-size:14px;line-height:1.55;margin-bottom:24px}
+.field{margin-bottom:14px}
+.btn{border:none;border-radius:12px;padding:12px 20px;font-size:15px;font-weight:700;background:linear-gradient(135deg,var(--teal2),var(--teal));color:#fff;box-shadow:0 8px 18px rgba(13,148,136,.32);transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-1px);box-shadow:0 12px 24px rgba(13,148,136,.4)}
+.btn.full{width:100%}
+.btn.ghost{background:#fff;color:var(--teal);border:1.5px solid var(--teal2);box-shadow:none}
+.btn.small{padding:7px 13px;font-size:13px;border-radius:9px}
+.demo-note{margin-top:16px;background:var(--mint);border-radius:12px;padding:12px 14px;font-size:13px;color:#115e59;line-height:1.6}
+.error{color:var(--red);font-size:13px;margin-top:10px;min-height:16px}
+
+/* App shell */
+#appView{display:none}
+header{background:linear-gradient(120deg,#0f766e,#0d9488 55%,#14b8a6);color:#fff;padding:26px 28px 64px;position:relative;overflow:hidden}
+header::after{content:"";position:absolute;right:-70px;top:-90px;width:300px;height:300px;border-radius:50%;background:rgba(255,255,255,.12)}
+header::before{content:"";position:absolute;right:120px;bottom:-130px;width:220px;height:220px;border-radius:50%;background:rgba(255,255,255,.09)}
+.topbar{display:flex;justify-content:space-between;align-items:center;position:relative;z-index:1;flex-wrap:wrap;gap:12px}
+.topbar .logo h1{color:#fff}.topbar .logo h1 span{color:#99f6e4}
+.topbar .logo-mark{background:rgba(255,255,255,.18);box-shadow:none}
+.head-actions{display:flex;gap:10px;flex-wrap:wrap}
+.head-actions .btn{background:#fff;color:#0f766e;box-shadow:none}
+.head-actions .btn.outline{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.7)}
+.hero{position:relative;z-index:1;margin-top:22px}
+.hero h2{font-size:30px;letter-spacing:-.02em}
+.hero p{opacity:.92;font-size:15px;margin-top:6px;max-width:640px;line-height:1.55}
+main{max-width:1180px;margin:-42px auto 50px;padding:0 20px;position:relative;z-index:2}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:18px}
+.stat{background:var(--card);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);border:1px solid var(--line)}
+.stat .num{font-size:30px;font-weight:800;letter-spacing:-.02em}
+.stat .lbl{color:var(--muted);font-size:13px;margin-top:2px}
+.stat .dot{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:17px;margin-bottom:10px}
+.grid{display:grid;grid-template-columns:2fr 1fr;gap:18px;align-items:start}
+@media(max-width:880px){.grid{grid-template-columns:1fr}}
+.panel{background:var(--card);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow);border:1px solid var(--line);margin-bottom:18px}
+.panel h3{font-size:17px;margin-bottom:4px}
+.panel .sub{color:var(--muted);font-size:13px;margin-bottom:16px;line-height:1.5}
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.filters input{flex:2;min-width:170px}.filters select{flex:1;min-width:130px}
+.appt{border:1px solid var(--line);border-radius:14px;padding:15px 16px;margin-bottom:12px;display:flex;gap:14px;flex-wrap:wrap;align-items:center;transition:box-shadow .15s}
+.appt:hover{box-shadow:0 6px 18px rgba(13,84,76,.10)}
+.avatar{width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,#5eead4,#0d9488);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:16px;flex:none}
+.appt-main{flex:1;min-width:210px}
+.appt-main .name{font-weight:700;font-size:15px}
+.appt-main .meta{color:var(--muted);font-size:13px;margin-top:2px;line-height:1.5}
+.reasons{font-size:12px;color:#115e59;margin-top:5px}
+.risk{min-width:150px}
+.risk-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.risk-score{font-weight:800;font-size:18px}
+.pill{font-size:11px;font-weight:800;padding:3px 10px;border-radius:999px;text-transform:uppercase;letter-spacing:.05em}
+.pill.High{background:#fee2e2;color:var(--red)}
+.pill.Medium{background:#fef3c7;color:var(--amber)}
+.pill.Low{background:#d1fae5;color:var(--green)}
+.pill.status{background:#e0f2f1;color:#0f766e}
+.bar{height:8px;border-radius:99px;background:#e6f2f0;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;transition:width .6s ease}
+.action{font-size:12px;color:var(--muted);margin-top:6px;line-height:1.45}
+.appt-btns{display:flex;flex-direction:column;gap:6px}
+.chip-btn{border:1px solid var(--line);background:#fff;border-radius:9px;padding:6px 12px;font-size:12px;font-weight:700;color:var(--ink)}
+.chip-btn:hover{border-color:var(--teal2);color:var(--teal)}
+.empty{text-align:center;color:var(--muted);padding:30px 10px;font-size:14px}
+.chart{display:flex;align-items:flex-end;gap:10px;height:150px;padding-top:10px}
+.col{flex:1;display:flex;flex-direction:column;align-items:center;gap:7px;height:100%;justify-content:flex-end}
+.col .stack{width:100%;max-width:38px;border-radius:9px 9px 4px 4px;background:linear-gradient(180deg,var(--teal2),var(--teal));position:relative;min-height:5px;transition:height .6s ease}
+.col .stack .hr{position:absolute;bottom:0;left:0;right:0;background:#f87171;border-radius:0 0 4px 4px}
+.col .n{font-weight:800;font-size:14px}
+.col .d{color:var(--muted);font-size:12px;font-weight:600}
+.legend{display:flex;gap:16px;font-size:12px;color:var(--muted);margin-top:12px}
+.legend i{width:11px;height:11px;border-radius:3px;display:inline-block;margin-right:5px;vertical-align:-1px}
+.doctor{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
+.doctor:last-child{border-bottom:none}
+.doctor .avatar{width:40px;height:40px;font-size:14px}
+.doctor .nm{font-weight:700;font-size:14px}
+.doctor .sp{color:var(--muted);font-size:12px}
+.doctor .load{margin-left:auto;text-align:right}
+.doctor .load b{font-size:17px;color:var(--teal)}
+.doctor .load span{display:block;font-size:11px;color:var(--muted)}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form-grid .wide{grid-column:1/-1}
+.check{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--ink);text-transform:none;letter-spacing:0}
+.check input{width:auto}
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(90px);background:#0f2e2b;color:#fff;padding:13px 22px;border-radius:12px;font-size:14px;font-weight:600;box-shadow:0 16px 36px rgba(0,0,0,.3);transition:transform .35s ease;z-index:50;max-width:92vw;text-align:center}
+#toast.show{transform:translateX(-50%) translateY(0)}
+footer{text-align:center;color:var(--muted);font-size:13px;padding:0 20px 34px}
+</style>
+</head>
+<body>
+
+<section id="loginView">
+  <div class="login-card">
+    <div class="logo"><div class="logo-mark">+</div><h1>Clinic<span>Care</span></h1></div>
+    <p class="tagline">Smart appointment booking for clinics. See every visit in one place plus spot the patients most likely to miss before the slot goes empty.</p>
+    <form id="loginForm">
+      <div class="field"><label>Email</label><input id="email" type="email" value="demo@cliniccare.app" required></div>
+      <div class="field"><label>Password</label><input id="password" type="password" value="demo1234" required></div>
+      <button class="btn full" type="submit">Sign in to dashboard</button>
+      <div class="error" id="loginError"></div>
+    </form>
+    <div class="demo-note"><strong>Demo login</strong> is already filled in. Just press sign in to explore the live dashboard with sample clinic data.</div>
+  </div>
+</section>
+
+<section id="appView">
+  <header>
+    <div class="topbar">
+      <div class="logo"><div class="logo-mark">+</div><h1>Clinic<span>Care</span></h1></div>
+      <div class="head-actions">
+        <button class="btn small" onclick="document.getElementById('bookPanel').scrollIntoView({behavior:'smooth'})">+ Book appointment</button>
+        <button class="btn small outline" onclick="window.location='/export.csv'">Export CSV</button>
+        <button class="btn small outline" id="logoutBtn">Log out</button>
+      </div>
+    </div>
+    <div class="hero">
+      <h2 id="heroTitle">Good day, Front Desk</h2>
+      <p>Every upcoming visit carries a no-show risk score. High-risk patients get a call first, so empty slots stop eating clinic time.</p>
+    </div>
+  </header>
+
+  <main>
+    <div class="stats" id="stats"></div>
+    <div class="grid">
+      <div>
+        <div class="panel">
+          <h3>Appointments</h3>
+          <p class="sub">Sorted by date. Risk reasons explain every score in plain words.</p>
+          <div class="filters">
+            <input id="search" placeholder="Search patient, doctor or visit type">
+            <select id="statusFilter">
+              <option value="upcoming">Upcoming visits</option>
+              <option value="all">All appointments</option>
+              <option value="scheduled">Scheduled</option>
+              <option value="confirmed">Confirmed</option>
+              <option value="completed">Completed</option>
+              <option value="no_show">No-show</option>
+              <option value="cancelled">Cancelled</option>
+            </select>
+            <select id="riskFilter">
+              <option value="all">All risk levels</option>
+              <option value="High">High risk</option>
+              <option value="Medium">Medium risk</option>
+              <option value="Low">Low risk</option>
+            </select>
+          </div>
+          <div id="apptList"></div>
+        </div>
+
+        <div class="panel" id="bookPanel">
+          <h3>Book a new appointment</h3>
+          <p class="sub">The no-show risk score is calculated the moment the booking is saved.</p>
+          <form id="bookForm">
+            <div class="form-grid">
+              <div><label>Patient name</label><input name="patient" placeholder="e.g. Ali Raza" required></div>
+              <div><label>Phone</label><input name="phone" placeholder="0300-0000000"></div>
+              <div><label>Doctor</label><select name="doctor_id" id="doctorSelect" required></select></div>
+              <div><label>Visit type</label>
+                <select name="visit_type">
+                  <option>Consultation</option><option>Follow-up</option>
+                  <option>Checkup</option><option>Procedure</option><option>Lab review</option>
+                </select></div>
+              <div><label>Date</label><input name="visit_date" type="date" required></div>
+              <div><label>Time</label><input name="visit_time" type="time" value="10:00" required></div>
+              <div><label>Past missed visits</label><input name="previous_no_shows" type="number" min="0" value="0"></div>
+              <div><label>Distance from clinic (km)</label><input name="distance_km" type="number" min="0" step="0.5" value="5"></div>
+              <label class="check"><input type="checkbox" name="reminder_confirmed"> Reminder confirmed</label>
+              <label class="check"><input type="checkbox" name="first_visit"> First visit</label>
+              <div class="wide"><button class="btn full" type="submit">Book appointment</button></div>
+            </div>
+            <div class="error" id="bookError"></div>
+          </form>
+        </div>
+      </div>
+
+      <div>
+        <div class="panel">
+          <h3>Next 7 days</h3>
+          <p class="sub">Visit load per day. Red marks the high-risk share.</p>
+          <div class="chart" id="chart"></div>
+          <div class="legend">
+            <span><i style="background:#14b8a6"></i>Visits</span>
+            <span><i style="background:#f87171"></i>High risk</span>
+          </div>
+        </div>
+        <div class="panel">
+          <h3>Doctors</h3>
+          <p class="sub">Upcoming load for every doctor on the roster.</p>
+          <div id="doctorList"></div>
+        </div>
+        <div class="panel">
+          <h3>How the risk score works</h3>
+          <p class="sub" style="margin-bottom:0">Past missed visits carry the most weight. Long booking gaps, unconfirmed reminders, long travel distance plus first visits raise the score. Confirmed reminders plus follow-up visits lower it. Scores of 60 or more need a phone call today.</p>
+        </div>
+      </div>
+    </div>
+  </main>
+  <footer>ClinicCare — built with Flask plus SQLite. Demo data only, no real patient records.</footer>
+</section>
+
+<div id="toast"></div>
+
+<script>
+let DATA = null;
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const initials = n => n.replace("Dr. ","").split(" ").map(w => w[0]).slice(0,2).join("").toUpperCase();
+const bandColor = b => b === "High" ? "#dc2626" : b === "Medium" ? "#d97706" : "#059669";
+
+function toast(msg){
+  const t = $("toast"); t.textContent = msg; t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 3400);
+}
+
+$("loginForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const res = await fetch("/login", {method:"POST", headers:{"Content-Type":"application/json"},
+    body: JSON.stringify({email:$("email").value, password:$("password").value})});
+  if(!res.ok){ $("loginError").textContent = "Invalid email or password. Try the demo login."; return; }
+  const data = await res.json();
+  $("heroTitle").textContent = "Good day, " + data.name;
+  $("loginView").style.display = "none";
+  $("appView").style.display = "block";
+  load();
+});
+
+$("logoutBtn").addEventListener("click", async () => {
+  await fetch("/logout", {method:"POST"});
+  location.reload();
+});
+
+async function load(){
+  const res = await fetch("/api/summary");
+  if(!res.ok) return;
+  DATA = await res.json();
+  renderStats(); renderChart(); renderDoctors(); renderAppts();
+  $("doctorSelect").innerHTML = DATA.doctors.map(d =>
+    `<option value="${d.id}">${esc(d.name)} — ${esc(d.specialty)}</option>`).join("");
+  const today = new Date().toISOString().slice(0,10);
+  document.querySelector('[name="visit_date"]').min = today;
+  document.querySelector('[name="visit_date"]').value = today;
+}
+
+function renderStats(){
+  const cards = [
+    ["📅", "#ccfbf1", DATA.today_count, "Visits today"],
+    ["🗓️", "#dbeafe", DATA.upcoming_count, "Upcoming visits"],
+    ["⚠️", "#fee2e2", DATA.high_risk_count, "High no-show risk"],
+    ["📊", "#fef3c7", DATA.avg_risk + "%", "Average risk score"],
+    ["✅", "#d1fae5", DATA.completion_rate + "%", "Completion rate"],
+    ["👥", "#ede9fe", DATA.patient_count, "Patients on record"],
+  ];
+  $("stats").innerHTML = cards.map(([icon,bg,num,lbl]) =>
+    `<div class="stat"><div class="dot" style="background:${bg}">${icon}</div>
+     <div class="num">${num}</div><div class="lbl">${lbl}</div></div>`).join("");
+}
+
+function renderChart(){
+  const max = Math.max(1, ...DATA.next7.map(d => d.count));
+  $("chart").innerHTML = DATA.next7.map(d => {
+    const h = Math.max(5, Math.round(105 * d.count / max));
+    const hr = d.count ? Math.round(h * d.high_risk / d.count) : 0;
+    return `<div class="col"><div class="n">${d.count}</div>
+      <div class="stack" style="height:${h}px"><div class="hr" style="height:${hr}px"></div></div>
+      <div class="d">${d.label}</div></div>`;
+  }).join("");
+}
+
+function renderDoctors(){
+  $("doctorList").innerHTML = DATA.doctors.map(d =>
+    `<div class="doctor"><div class="avatar">${initials(d.name)}</div>
+     <div><div class="nm">${esc(d.name)}</div>
+     <div class="sp">${esc(d.specialty)} · ${esc(d.room)}</div></div>
+     <div class="load"><b>${d.upcoming}</b><span>upcoming</span></div></div>`).join("");
+}
+
+function renderAppts(){
+  const q = $("search").value.trim().toLowerCase();
+  const status = $("statusFilter").value;
+  const risk = $("riskFilter").value;
+  const today = new Date().toISOString().slice(0,10);
+  let rows = DATA.appointments.filter(a => {
+    if(status === "upcoming" && !( ["scheduled","confirmed"].includes(a.status) && a.visit_date >= today)) return false;
+    if(status !== "upcoming" && status !== "all" && a.status !== status) return false;
+    if(risk !== "all" && a.risk_band !== risk) return false;
+    if(q && !(a.patient + " " + a.doctor + " " + a.visit_type + " " + a.specialty).toLowerCase().includes(q)) return false;
+    return true;
+  });
+  if(!rows.length){ $("apptList").innerHTML = '<div class="empty">No appointments match these filters.</div>'; return; }
+  $("apptList").innerHTML = rows.map(a => {
+    const nice = new Date(a.visit_date + "T00:00").toLocaleDateString(undefined,
+      {weekday:"short", day:"numeric", month:"short"});
+    const open = ["scheduled","confirmed"].includes(a.status);
+    const buttons = open ? `
+      ${a.status === "scheduled" ? `<button class="chip-btn" onclick="setStatus(${a.id},'confirmed')">Confirm</button>` : ""}
+      <button class="chip-btn" onclick="setStatus(${a.id},'completed')">Completed</button>
+      <button class="chip-btn" onclick="setStatus(${a.id},'no_show')">No-show</button>
+      <button class="chip-btn" onclick="setStatus(${a.id},'cancelled')">Cancel</button>`
+      : `<span class="pill status">${esc(a.status.replace("_"," "))}</span>`;
+    return `<div class="appt">
+      <div class="avatar">${initials(a.patient)}</div>
+      <div class="appt-main">
+        <div class="name">${esc(a.patient)} <span class="pill status">${esc(a.visit_type)}</span></div>
+        <div class="meta">${esc(a.doctor)} · ${esc(a.specialty)} · ${esc(a.room)}<br>
+        ${nice} at ${esc(a.visit_time)} · ${esc(a.phone || "no phone")}</div>
+        ${a.risk_reasons.length ? `<div class="reasons">${a.risk_reasons.map(esc).join(" · ")}</div>` : ""}
+      </div>
+      <div class="risk">
+        <div class="risk-top"><span class="risk-score" style="color:${bandColor(a.risk_band)}">${a.risk_score}%</span>
+        <span class="pill ${a.risk_band}">${a.risk_band} risk</span></div>
+        <div class="bar"><i style="width:${a.risk_score}%;background:${bandColor(a.risk_band)}"></i></div>
+        <div class="action">${esc(a.recommended_action)}</div>
+      </div>
+      <div class="appt-btns">${buttons}</div>
+    </div>`;
+  }).join("");
+}
+
+async function setStatus(id, status){
+  const res = await fetch(`/api/appointments/${id}/status`, {method:"POST",
+    headers:{"Content-Type":"application/json"}, body: JSON.stringify({status})});
+  if(res.ok){ toast("Appointment marked " + status.replace("_"," ") + "."); load(); }
+  else toast("Something went wrong. Please try again.");
+}
+
+["search","statusFilter","riskFilter"].forEach(id =>
+  $(id).addEventListener("input", renderAppts));
+
+$("bookForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const f = new FormData(e.target);
+  const payload = Object.fromEntries(f.entries());
+  payload.reminder_confirmed = f.has("reminder_confirmed");
+  payload.first_visit = f.has("first_visit");
+  const res = await fetch("/api/appointments", {method:"POST",
+    headers:{"Content-Type":"application/json"}, body: JSON.stringify(payload)});
+  const data = await res.json();
+  if(!res.ok){ $("bookError").textContent = data.error || "Booking failed."; return; }
+  $("bookError").textContent = "";
+  toast(`Booked for ${data.appointment.patient}. No-show risk: ${data.appointment.risk_score}% (${data.appointment.risk_band}).`);
+  e.target.reset(); load();
+});
+</script>
+</body>
+</html>
